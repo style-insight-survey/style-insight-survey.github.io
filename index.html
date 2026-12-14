@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>TAKATO Research</title>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #111111; --sub: #7a7a7a; --line: #e3e3e3; --soft: #f5f5f5;
+    --sel-bg: #111111; --sel-ink: #ffffff; --err: #a33a3a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    font-size: 15px; line-height: 1.75; letter-spacing: .03em;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 20px 140px; min-height: 100vh; }
+  header { position: sticky; top: 0; background: var(--bg); padding: 16px 0 12px; z-index: 5; }
+  .brand { font-size: 10px; letter-spacing: .28em; color: var(--sub); }
+  .bar { height: 2px; background: var(--line); margin-top: 12px; }
+  .bar i { display: block; height: 2px; background: var(--ink); width: 0; transition: width .3s; }
+  .meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); margin-top: 8px; letter-spacing: .1em; }
+  h1 { font-size: 19px; font-weight: 500; line-height: 1.7; margin: 28px 0 8px; letter-spacing: .04em; }
+  .qid { font-size: 11px; color: var(--sub); letter-spacing: .16em; margin-top: 28px; }
+  .note { font-size: 12.5px; color: var(--sub); margin: 0 0 20px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: block; width: 100%; text-align: left; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); padding: 13px 16px; font: inherit; font-size: 14.5px; cursor: pointer;
+    border-radius: 0; transition: background .12s, color .12s, border-color .12s;
+  }
+  .opt small { display: block; font-size: 11.5px; color: var(--sub); line-height: 1.6; margin-top: 2px; }
+  .opt.on { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); }
+  .opt.on small { color: #cfcfcf; }
+  .opt:disabled { opacity: .35; cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips .opt { width: auto; padding: 9px 12px; font-size: 13px; }
+  .row { border-top: 1px solid var(--line); padding: 18px 0 20px; }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .row-label { font-size: 13px; letter-spacing: .12em; margin-bottom: 10px; }
+  textarea, input[type=text], select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 0; padding: 12px 14px; outline: none; -webkit-appearance: none;
+  }
+  textarea { min-height: 140px; resize: vertical; }
+  textarea:focus, input:focus, select:focus { border-color: var(--ink); }
+  .multi-text { display: flex; flex-direction: column; gap: 8px; }
+  .link { background: none; border: none; color: var(--ink); font: inherit; font-size: 13px; text-decoration: underline; padding: 8px 0; cursor: pointer; }
+  .other { margin-top: 8px; }
+  .pii { font-size: 11.5px; color: var(--sub); margin-top: 10px; }
+  .count { font-size: 11.5px; color: var(--sub); margin-top: 10px; text-align: right; }
+  .err { color: var(--err); font-size: 12.5px; min-height: 20px; margin-top: 14px; }
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,.96);
+    border-top: 1px solid var(--line); padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  }
+  nav .in { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 15px; font: inherit; font-size: 13px; letter-spacing: .2em; border: 1px solid var(--ink);
+    background: var(--ink); color: var(--bg); cursor: pointer; border-radius: 0;
+  }
+  .btn.ghost { background: var(--bg); color: var(--ink); flex: 0 0 34%; }
+  .btn:disabled { background: var(--line); border-color: var(--line); color: #fff; cursor: default; }
+  .intro p { font-size: 14px; }
+  .intro .small { font-size: 12.5px; color: var(--sub); }
+  .intro ul { padding-left: 1.1em; font-size: 12.5px; color: var(--sub); }
+  .section-title { font-size: 11px; letter-spacing: .24em; color: var(--sub); }
+  .center { text-align: center; padding-top: 22vh; }
+  .test { position: fixed; top: 0; right: 0; background: #111; color: #fff; font-size: 10px; padding: 3px 8px; letter-spacing: .1em; z-index: 10; }
+  .prize { border: 1px solid var(--line); margin-bottom: 10px; }
+  .prize.on { border-color: var(--ink); }
+  .prize .row-label { margin: 4px 16px 8px; font-size: 11px; color: var(--sub); }
+  .prize .chips { margin: 0 16px 14px; }
+  .prize-head { display: flex; gap: 14px; align-items: center; width: 100%; background: none; border: 0; padding: 12px; font: inherit; font-size: 13.5px; text-align: left; color: var(--ink); cursor: pointer; line-height: 1.5; }
+  .prize-head img, .prize-head .ph { width: 112px; height: 140px; object-fit: cover; flex: none; background: var(--soft); }
+  .prize-head .ph { display: flex; align-items: center; justify-content: center; font-size: 9px; letter-spacing: .2em; color: #bbb; }
+  .prize.on .prize-head span { font-weight: 600; }
+  .ig { display: flex; align-items: center; border: 1px solid var(--line); }
+  .ig span { padding: 0 4px 0 14px; color: var(--sub); }
+  .ig input { border: 0; padding-left: 2px; }
+  .follow { margin-top: 18px; padding: 16px; background: var(--soft); font-size: 13px; }
+  .follow p { margin: 0 0 12px; }
+  .follow a { text-decoration: none; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* 4:5 の枠（aspect-ratio 非対応の古いiPhoneでも潰れないよう padding で高さを確保） */
+  .tile { position: relative; height: 0; padding-top: 125%; background: var(--soft); cursor: pointer; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .tile img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .15s; }
+  .tile.on::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; box-shadow: inset 0 0 0 3px var(--ink); pointer-events: none; }
+  .tile.on img { opacity: .82; }
+  .tile .badge { z-index: 1; position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .tile .zoom { z-index: 1; position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255,255,255,.88); color: var(--ink); font-size: 15px; line-height: 30px; padding: 0; cursor: pointer; }
+  .lightbox { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.92); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .lightbox img { max-width: 100%; max-height: 84vh; object-fit: contain; }
+  .lightbox .lb-close { color: #fff; font-size: 12px; letter-spacing: .2em; margin-top: 14px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav" hidden><div class="in">
+  <button class="btn ghost" id="back">戻る</button>
+  <button class="btn" id="next">次へ</button>
+</div></nav>
+<div class="hp" aria-hidden="true"><input id="hp" type="text" tabindex="-1" autocomplete="off"></div>
+
+<script>
+window.__API__ = "https://script.google.com/macros/s/AKfycbzCwnSJQWv5i9k8B6iidWXE5H-1igiKVZfu5MlNVtjlGgmROu5Xa0nm1v4nfAM1z3B6Pg/exec";
+</script>
+<script>
+// ============================================================
+// 判定ロジック（画面に依存しない部分。ローカルで単体テストする）
+// ============================================================
+var Logic = (function () {
+  function norm(o) {
+    if (typeof o === "string") return { l: o, v: o };
+    return { l: o.l, v: o.v != null ? o.v : o.l, d: o.d, other: !!o.other, exclusive: !!o.exclusive };
+  }
+  function optionSet(survey, q, answers) {
+    if (q.options_from) {
+      var picked = answers[q.options_from] || [];
+      var all = optionSet(survey, findQ(survey, q.options_from), answers);
+      return all.filter(function (o) { return picked.indexOf(o.v) >= 0; });
+    }
+    if (q.options_ref === "genres") return survey.option_sets.genres.map(norm);
+    if (q.options_ref === "genres_plus_none")
+      return survey.option_sets.genres.map(norm).concat([{ l: "特にない", v: "特にない", exclusive: true }]);
+    return (q.options || []).map(norm);
+  }
+  function findQ(survey, id) {
+    for (var i = 0; i < survey.questions.length; i++) if (survey.questions[i].id === id) return survey.questions[i];
+    return null;
+  }
+  function purchased(survey, a) {
+    var c = a["C-03"] || [];
+    return survey.brands.filter(function (b) { return c.indexOf(b.key) >= 0; });
+  }
+  function aware(survey, a) {
+    var m = a["C-02"] || {};
+    return survey.brands.filter(function (b) { return m[b.key] && m[b.key] !== "ブランドを知らない"; });
+  }
+  function rows(survey, q, a) {
+    if (q.rows === "custom") return q.custom_rows;
+    if (q.rows === "brands") return survey.brands;
+    if (q.rows === "purchased") return purchased(survey, a);
+    if (q.rows === "aware") return aware(survey, a);
+    if (q.rows === "aware_not_purchased") {
+      var p = purchased(survey, a).map(function (b) { return b.key; });
+      return aware(survey, a).filter(function (b) { return p.indexOf(b.key) < 0; });
+    }
+    return [];
+  }
+  function isVisible(survey, q, a) {
+    var s = q.show_if;
+    if (s) {
+      var v = a[s.q];
+      if (s["in"] && s["in"].indexOf(v) < 0) return false;
+      if (s.min != null && (!v || v.length < s.min)) return false;
+      if (s.applied && !(v && v.item && v.item !== "none")) return false;
+    }
+    if (q.type.indexOf("matrix") === 0 && rows(survey, q, a).length === 0) return false;
+    return true;
+  }
+  function visible(survey, a) {
+    return survey.questions.filter(function (q) { return isVisible(survey, q, a); });
+  }
+  function isValid(survey, q, a) {
+    var v = a[q.id];
+    if (!q.required) {
+      if (q.max && Array.isArray(v) && v.length > q.max) return false;
+      return true;
+    }
+    if (q.type === "prize") {
+      if (!v || !v.item) return false;
+      if (v.item === "none") return true;
+      var it = (q.items || []).filter(function (x) { return x.key === v.item; })[0];
+      return !!it && !!v.size && it.sizes.indexOf(v.size) >= 0 &&
+        (!it.colors.length || it.colors.indexOf(v.color) >= 0);
+    }
+    if (q.type === "instagram") return !!normIg(v);
+    if (q.type === "image_pick") return Array.isArray(v) && v.length === (q.pick || 3);
+    if (q.type === "image_top") return !!v && (a[q.from] || []).indexOf(v) >= 0;
+    if (q.type === "single" || q.type === "select") return !!v;
+    if (q.type === "multi") return Array.isArray(v) && v.length > 0 && (!q.max || v.length <= q.max);
+    if (q.type === "matrix_single" || q.type === "matrix_multi") {
+      var r = rows(survey, q, a);
+      return r.every(function (row) {
+        var x = v && v[row.key];
+        return q.type === "matrix_single" ? !!x : Array.isArray(x) && x.length > 0;
+      });
+    }
+    return true;
+  }
+  // 送信前の整理：非表示になった設問・行の回答を除外し、空欄を落とす
+  function finalize(survey, a) {
+    var out = {};
+    var vis = visible(survey, a);
+    vis.forEach(function (q) {
+      var v = a[q.id];
+      if (q.type.indexOf("matrix") === 0) {
+        var keys = rows(survey, q, a).map(function (r) { return r.key; });
+        var m = {};
+        keys.forEach(function (k) {
+          var x = v && v[k];
+          if (x != null && x !== "" && !(Array.isArray(x) && !x.length)) m[k] = typeof x === "string" ? x.trim().slice(0, 1000) : x;
+          var ot = a[q.id + "__other__" + k];
+          if (ot && Array.isArray(x) && x.indexOf("その他") >= 0) out[q.id + "__other__" + k] = ot.trim().slice(0, 300);
+        });
+        if (Object.keys(m).length) out[q.id] = m;
+      } else if (q.type === "multi_text") {
+        var list = (v || []).map(function (s) { return String(s).trim().slice(0, 100); }).filter(Boolean);
+        if (list.length) out[q.id] = list.slice(0, q.max || 10);
+      } else if (q.type === "text") {
+        if (v && String(v).trim()) out[q.id] = String(v).trim().slice(0, 1000);
+      } else if (q.type === "image_pick") {
+        if (Array.isArray(v) && v.length) out[q.id] = v.slice(0, q.pick || 3);
+        if (a[q.id + "__set"]) out[q.id + "__set"] = a[q.id + "__set"];
+        if (a[q.id + "__shown"]) out[q.id + "__shown"] = a[q.id + "__shown"];
+      } else if (q.type === "image_top") {
+        if (v && (a[q.from] || []).indexOf(v) >= 0) out[q.id] = v;
+      } else if (q.type === "instagram") {
+        // InstagramのIDは回答データに入れない（lottery() で別に送る）
+      } else if (q.type === "prize") {
+        if (v && v.item) out[q.id] = v.item === "none" ? { item: "none" } : { item: v.item, color: v.color || "", size: v.size || "" };
+      } else if (v != null && v !== "" && !(Array.isArray(v) && !v.length)) {
+        out[q.id] = v;
+        var o = a[q.id + "__other"];
+        var hasOther = Array.isArray(v) ? v.indexOf("その他") >= 0 : v === "その他";
+        if (o && hasOther) out[q.id + "__other"] = String(o).trim().slice(0, 300);
+      }
+    });
+    // F-01 が1つだけなら、それを「最も好きなジャンル」とみなす
+    if (out["F-01"] && out["F-01"].length === 1 && !out["F-02"]) out["F-02"] = out["F-01"][0];
+    return out;
+  }
+  // InstagramのID：@・URL・空白を取り除き、使える文字（英数字・.・_ 30文字以内）か確認
+  function normIg(s) {
+    s = String(s || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "");
+    return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s : "";
+  }
+  // 抽選応募データ（回答とは別に送信・保存する）
+  function lottery(survey, a) {
+    var q = survey.questions.filter(function (x) { return x.type === "prize"; })[0];
+    var ig = survey.questions.filter(function (x) { return x.type === "instagram"; })[0];
+    if (!q || !ig) return null;
+    var v = a[q.id];
+    if (!v || !v.item || v.item === "none" || !isValid(survey, q, a)) return null;
+    var id = normIg(a[ig.id]);
+    if (!id) return null;
+    var it = q.items.filter(function (x) { return x.key === v.item; })[0];
+    return { item: it.l, color: v.color || "", size: v.size, instagram: id };
+  }
+  function toggle(list, opt, opts, max) {
+    list = (list || []).slice();
+    var i = list.indexOf(opt.v);
+    if (i >= 0) { list.splice(i, 1); return list; }
+    if (opt.exclusive) return [opt.v];
+    var exclusive = opts.filter(function (o) { return o.exclusive; }).map(function (o) { return o.v; });
+    list = list.filter(function (v) { return exclusive.indexOf(v) < 0; });
+    if (max && list.length >= max) return list;
+    list.push(opt.v);
+    return list;
+  }
+  return { norm: norm, optionSet: optionSet, rows: rows, visible: visible, isVisible: isVisible,
+           isValid: isValid, finalize: finalize, toggle: toggle, findQ: findQ, normIg: normIg, lottery: lottery };
+})();
+if (typeof module !== "undefined") module.exports = Logic;
+</script>
+<script>
+// ============================================================
+// 画面（DOM）
+// ============================================================
+// GASで表示するときは即時に起動。外部ページ（GitHub Pages）では設問を取得してから startApp() を呼ぶ
+function startApp() {
+  if (typeof document === "undefined") return;
+  var BOOT = window.__BOOT__, S = BOOT.survey;
+  var KEY = "takato_research_" + S.version + (BOOT.test ? "_test" : "");
+  var DONE_KEY = "takato_research_done";
+  var app = document.getElementById("app"), nav = document.getElementById("nav");
+  var backBtn = document.getElementById("back"), nextBtn = document.getElementById("next");
+  var sectionTitle = {};
+  S.sections.forEach(function (s) { sectionTitle[s.id] = s.title; });
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function newRid() {
+    var c = "abcdefghijklmnopqrstuvwxyz0123456789", a = new Uint8Array(24), s = "";
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) s += c[a[i] % c.length];
+    return s;
+  }
+  var st = load() || { rid: newRid(), answers: {}, cur: null, startedAt: null, logged: [], submitted: false };
+  var prevDone = null;
+  try { prevDone = localStorage.getItem(DONE_KEY); } catch (e) {}
+
+  function call(fn, arg, ok, ng) {
+    if (window.__API__) {  // 外部ページ：GASのWebアプリにJSONで送る（text/plain にして事前確認の通信を避ける）
+      fetch(window.__API__, { method: "POST", body: JSON.stringify({ fn: fn, arg: arg, test: window.__TEST_KEY__ || "" }) })
+        .then(function (r) { return r.json(); })
+        .then(ok || function () {}, ng || function () {});
+    } else if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(ok || function () {}).withFailureHandler(ng || function () {})[fn](arg);
+    } else if (fn === "assignImages" && window.__PREVIEW_IMAGES__) {
+      (ok || function () {})({ ok: true, setId: "preview", items: window.__PREVIEW_IMAGES__ });
+    } else { (ok || function () {})({ ok: true, local: true }); }
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function head(progress, label) {
+    var h = el("header");
+    h.innerHTML = '<div class="brand">TAKATO CUSTOMER INSIGHT RESEARCH</div>' +
+      '<div class="bar"><i style="width:' + Math.round(progress * 100) + '%"></i></div>' +
+      '<div class="meta"><span>' + esc(label || "") + '</span><span>' + Math.round(progress * 100) + '%</span></div>';
+    return h;
+  }
+
+  // ── 冒頭 ──
+  function renderIntro() {
+    nav.hidden = true;
+    app.innerHTML = "";
+    if (BOOT.test) document.body.appendChild(el("div", "test", "TEST MODE"));
+    app.appendChild(head(0, ""));
+    var d = el("div", "intro");
+    if (prevDone && !BOOT.test) {
+      d.innerHTML = '<div class="center"><p>この端末からはすでにご回答いただいています。</p><p class="small">ご協力ありがとうございました。</p></div>';
+      app.appendChild(d); return;
+    }
+    d.innerHTML =
+      '<h1>ファンの皆様へのアンケート</h1>' +
+      '<p>今後のブランドづくりや商品開発の参考にさせていただくため、皆様のファッションに対する考え方やライフスタイルについてお聞かせください。</p>' +
+      '<p class="small">回答時間の目安：約' + esc(BOOT.estimated) + '分</p>' +
+      '<ul>' +
+      '<li>アンケートの回答は匿名で集計します。お名前や連絡先などはお聞きしません。</li>' +
+      '<li>最後に、ご回答のお礼としてプレゼント抽選（応募は任意）があります。応募される方にのみ、当選連絡用にInstagramのIDをお聞きします。IDはアンケートの回答とは分けて保管し、当選のご連絡以外には使用しません。</li>' +
+      '<li>回答内容は統計的に分析し、TAKATOおよびGRANCY・Parts Lab.・VAINONのブランドづくり、商品企画、情報発信の参考にのみ使用します。</li>' +
+      '<li>自由記述欄には、氏名・連絡先・SNSアカウントなど、個人を特定できる情報を書かないでください。</li>' +
+      '<li>答えたくない質問は「回答しない」を選ぶか、任意の質問は空欄のまま進めてください。</li>' +
+      '<li>回答途中の内容はこの端末に一時保存され、あとから続きを回答できます。</li>' +
+      '</ul>';
+    var b = el("button", "btn", st.cur ? "続きから回答する" : "同意して回答を始める");
+    b.style.width = "100%"; b.style.marginTop = "28px";
+    b.onclick = function () {
+      if (!st.startedAt) {
+        st.startedAt = new Date().toISOString();
+        call("logEvent", { rid: st.rid, type: "start", version: S.version, test: BOOT.test });
+      }
+      if (!st.cur) st.cur = Logic.visible(S, st.answers)[0].id;
+      save(); renderQ();
+    };
+    d.appendChild(b);
+    app.appendChild(d);
+  }
+
+  // ── 設問 ──
+  function renderQ(errMsg) {
+    var vis = Logic.visible(S, st.answers);
+    var idx = vis.findIndex(function (q) { return q.id === st.cur; });
+    if (idx < 0) { idx = 0; st.cur = vis[0].id; }
+    var q = vis[idx];
+    app.innerHTML = "";
+    app.appendChild(head(idx / vis.length, sectionTitle[q.section]));
+    app.appendChild(el("div", "qid", esc(q.section) + " — " + (idx + 1) + " / " + vis.length));
+    app.appendChild(el("h1", "", esc(q.text)));
+    if (q.note) app.appendChild(el("p", "note", esc(q.note)));
+    app.appendChild(body(q));
+    var err = el("div", "err", errMsg ? esc(errMsg) : "");
+    app.appendChild(err);
+    nav.hidden = false;
+    backBtn.disabled = false;
+    nextBtn.textContent = idx === vis.length - 1 ? "回答を送信" : "次へ";
+    updateNext(q);
+    window.scrollTo(0, 0);
+  }
+  function updateNext(q) { nextBtn.disabled = !Logic.isValid(S, q, st.answers); }
+  function set(q, v) { st.answers[q.id] = v; save(); updateNext(q); }
+  var set_ = set, loadingImages = false;
+  function flash(msg) {
+    var e = document.querySelector(".err"); if (e) e.textContent = msg;
+  }
+  // 画像グリッド（2列）。order(it) が 0 以上なら選択中。single=true のときは番号ではなくチェックを表示
+  function imageGrid(items, order, onTap, single) {
+    var g = el("div", "grid2");
+    items.forEach(function (it) {
+      var n = order(it), t = el("div", "tile" + (n >= 0 ? " on" : ""));
+      t.innerHTML = '<img src="' + esc(it.src) + '" alt="" loading="lazy">' +
+        (n >= 0 ? '<span class="badge">' + (single ? "✓" : (n + 1)) + '</span>' : "") +
+        '<button class="zoom" aria-label="拡大">⤢</button>';
+      t.onclick = function (ev) {
+        if (ev.target.classList.contains("zoom")) { ev.stopPropagation(); openLightbox(it); return; }
+        onTap(it);
+      };
+      g.appendChild(t);
+    });
+    return g;
+  }
+  function openLightbox(it) {
+    var lb = el("div", "lightbox");
+    lb.innerHTML = '<img src="' + esc(it.big || it.src) + '" alt=""><div class="lb-close">閉じる</div>';
+    lb.onclick = function () { document.body.removeChild(lb); };
+    document.body.appendChild(lb);
+  }
+
+  function body(q) {
+    var a = st.answers, wrap = el("div");
+    if (q.type === "single" || q.type === "multi") {
+      var opts = Logic.optionSet(S, q, a), box = el("div", "opts");
+      opts.forEach(function (o) {
+        var cur = a[q.id];
+        var on = q.type === "single" ? cur === o.v : (cur || []).indexOf(o.v) >= 0;
+        var full = q.type === "multi" && q.max && (cur || []).length >= q.max && !on && !o.exclusive;
+        var b = el("button", "opt" + (on ? " on" : ""), esc(o.l) + (o.d ? "<small>" + esc(o.d) + "</small>" : ""));
+        b.disabled = !!full;
+        b.onclick = function () {
+          if (q.type === "single") {
+            set(q, o.v);
+            if (!o.other) { renderQ(); autoNext(q.id); return; }
+          } else set(q, Logic.toggle(a[q.id], o, opts, q.max));
+          renderQ();
+        };
+        box.appendChild(b);
+      });
+      wrap.appendChild(box);
+      var cur = a[q.id], hasOther = Array.isArray(cur) ? cur.indexOf("その他") >= 0 : cur === "その他";
+      if (hasOther && opts.some(function (o) { return o.other; })) wrap.appendChild(otherInput(q.id + "__other"));
+      if (q.max && q.type === "multi") wrap.appendChild(el("div", "count", (cur || []).length + " / " + q.max));
+    } else if (q.type === "select") {
+      var s = el("select");
+      s.appendChild(el("option", "", "選択してください")).value = "";
+      Logic.optionSet(S, q, a).forEach(function (o) {
+        var op = el("option", "", esc(o.l)); op.value = o.v; if (a[q.id] === o.v) op.selected = true; s.appendChild(op);
+      });
+      s.onchange = function () { set(q, s.value); if (s.value) autoNext(q.id); };
+      wrap.appendChild(s);
+    } else if (q.type === "text") {
+      var t = el("textarea"); t.maxLength = 1000; t.value = a[q.id] || "";
+      t.placeholder = "自由にお書きください";
+      t.oninput = function () { set(q, t.value); };
+      wrap.appendChild(t);
+      wrap.appendChild(el("div", "pii", "※ 氏名・連絡先など、個人を特定できる情報は書かないでください。"));
+    } else if (q.type === "multi_text") {
+      var list = (a[q.id] || []).slice(), n = Math.max(3, list.length), mt = el("div", "multi-text");
+      function draw() {
+        mt.innerHTML = "";
+        for (var i = 0; i < n; i++) (function (i) {
+          var inp = el("input"); inp.type = "text"; inp.maxLength = 100; inp.value = list[i] || "";
+          inp.placeholder = (q.placeholder || "") + "（" + (i + 1) + "）";
+          inp.oninput = function () { list[i] = inp.value; set(q, list.slice()); };
+          mt.appendChild(inp);
+        })(i);
+        if (n < (q.max || 10)) {
+          var add = el("button", "link", "＋ 入力欄を追加");
+          add.onclick = function () { n++; draw(); };
+          mt.appendChild(add);
+        }
+      }
+      draw();
+      wrap.appendChild(mt);
+    } else if (q.type === "image_pick") {
+      var iset = st.imgSet;
+      if (!iset) {
+        wrap.appendChild(el("div", "note", "画像を読み込んでいます…"));
+        if (!loadingImages) {
+          loadingImages = true;
+          call("assignImages", { rid: st.rid, version: S.version, test: BOOT.test, count: q.count || 10 }, function (r) {
+            loadingImages = false;
+            if (!r || !r.ok || !r.items) { renderQ("画像を読み込めませんでした。通信環境をご確認のうえ、再読み込みしてください。"); return; }
+            st.imgSet = { setId: r.setId, items: r.items };
+            st.answers[q.id + "__set"] = r.setId;
+            st.answers[q.id + "__shown"] = r.items.map(function (x) { return x.id; });
+            save(); renderQ();
+          }, function () { loadingImages = false; renderQ("画像を読み込めませんでした。再読み込みしてください。"); });
+        }
+        return wrap;
+      }
+      var sel = a[q.id] || [];
+      wrap.appendChild(imageGrid(iset.items, function (it) { return sel.indexOf(it.id); }, function (it) {
+        var cur = (st.answers[q.id] || []).slice(), i = cur.indexOf(it.id);
+        if (i >= 0) cur.splice(i, 1);
+        else if (cur.length < (q.pick || 3)) cur.push(it.id);
+        else { flash("選べるのは" + (q.pick || 3) + "枚までです。選び直す場合は、選択済みの画像をタップして外してください。"); return; }
+        set_(q, cur); renderQ();
+      }));
+      wrap.appendChild(el("div", "count", sel.length + " / " + (q.pick || 3) + " 枚"));
+    } else if (q.type === "image_top") {
+      var picks = a[q.from] || [], items = (st.imgSet ? st.imgSet.items : []).filter(function (x) { return picks.indexOf(x.id) >= 0; });
+      items.sort(function (x, y) { return picks.indexOf(x.id) - picks.indexOf(y.id); });
+      wrap.appendChild(imageGrid(items, function (it) { return a[q.id] === it.id ? 0 : -1; }, function (it) {
+        set_(q, it.id); renderQ(); autoNext(q.id);
+      }, true));
+    } else if (q.type === "prize") {
+      var pv = a[q.id] || {};
+      (q.items || []).forEach(function (it) {
+        var on = pv.item === it.key;
+        var card = el("div", "prize" + (on ? " on" : ""));
+        var top = el("button", "prize-head");
+        var img = (on && pv.color && it.color_images && it.color_images[pv.color]) || it.image;
+        top.innerHTML = (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<div class="ph">IMAGE</div>') +
+          '<span>' + esc(it.l) + '</span>';
+        top.onclick = function () { if (!on) { set(q, { item: it.key }); renderQ(); } };
+        card.appendChild(top);
+        if (on) {
+          if (it.colors.length) {
+            card.appendChild(el("div", "row-label", "カラー"));
+            card.appendChild(chips(it.colors, pv.color, function (c) { set(q, { item: it.key, color: c, size: pv.size }); renderQ(); }));
+          }
+          card.appendChild(el("div", "row-label", "サイズ"));
+          card.appendChild(chips(it.sizes, pv.size, function (s) { set(q, { item: it.key, color: pv.color, size: s }); renderQ(); }));
+        }
+        wrap.appendChild(card);
+      });
+      var no = el("button", "opt" + (pv.item === "none" ? " on" : ""), "応募しない");
+      no.style.marginTop = "8px";
+      no.onclick = function () { set(q, { item: "none" }); renderQ(); autoNext(q.id); };
+      wrap.appendChild(no);
+    } else if (q.type === "instagram") {
+      var box = el("div", "ig");
+      box.innerHTML = '<span>@</span>';
+      var inp = el("input"); inp.type = "text"; inp.maxLength = 60; inp.value = a[q.id] || "";
+      inp.placeholder = "instagram_id"; inp.autocapitalize = "off"; inp.autocomplete = "off"; inp.spellcheck = false;
+      var hint = el("div", "err", "");
+      inp.oninput = function () {
+        set(q, inp.value);
+        hint.textContent = inp.value && !Logic.normIg(inp.value) ? "英数字・ピリオド・アンダーバーのみ、30文字以内で入力してください。" : "";
+      };
+      box.appendChild(inp);
+      wrap.appendChild(box);
+      wrap.appendChild(hint);
+      wrap.appendChild(el("div", "pii", "※ " + esc(q.privacy_note)));
+    } else if (q.type.indexOf("matrix") === 0) {
+      Logic.rows(S, q, a).forEach(function (row) {
+        var r = el("div", "row");
+        r.appendChild(el("div", "row-label", esc(row.label)));
+        var m = a[q.id] || {};
+        if (q.type === "matrix_text") {
+          var t = el("textarea"); t.maxLength = 1000; t.style.minHeight = "90px"; t.value = m[row.key] || "";
+          t.oninput = function () { var mm = Object.assign({}, st.answers[q.id] || {}); mm[row.key] = t.value; set(q, mm); };
+          r.appendChild(t);
+        } else {
+          var opts = (row.options ? row.options : q.options).map(Logic.norm), chips = el("div", "chips");
+          opts.forEach(function (o) {
+            var cur = m[row.key];
+            var on = q.type === "matrix_single" ? cur === o.v : (cur || []).indexOf(o.v) >= 0;
+            var b = el("button", "opt" + (on ? " on" : ""), esc(o.l));
+            b.onclick = function () {
+              var mm = Object.assign({}, st.answers[q.id] || {});
+              mm[row.key] = q.type === "matrix_single" ? o.v : Logic.toggle(mm[row.key], o, opts);
+              set(q, mm); renderQ();
+            };
+            chips.appendChild(b);
+          });
+          r.appendChild(chips);
+          if (q.type === "matrix_multi" && (m[row.key] || []).indexOf("その他") >= 0) r.appendChild(otherInput(q.id + "__other__" + row.key));
+        }
+        wrap.appendChild(r);
+      });
+      if (q.type === "matrix_text") wrap.appendChild(el("div", "pii", "※ 氏名・連絡先など、個人を特定できる情報は書かないでください。"));
+    }
+    return wrap;
+  }
+  function chips(list, cur, onPick) {
+    var c = el("div", "chips");
+    list.forEach(function (x) {
+      var b = el("button", "opt" + (cur === x ? " on" : ""), esc(x));
+      b.onclick = function () { onPick(x); };
+      c.appendChild(b);
+    });
+    return c;
+  }
+  function otherInput(key) {
+    var i = el("input", "other"); i.type = "text"; i.maxLength = 300; i.placeholder = "その他の内容（任意）";
+    i.value = st.answers[key] || "";
+    i.oninput = function () { st.answers[key] = i.value; save(); };
+    return i;
+  }
+
+  // ── 移動 ──
+  // 1つだけ選ぶ設問：選んだ瞬間に次へ。待ち時間中に「戻る」「次へ」が押されたら自動送りは取り消す（2問飛ばし防止）
+  var autoTimer = null;
+  function autoNext(qid) {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () { autoTimer = null; if (st.cur === qid) goNext(); }, 200);
+  }
+  function goNext() {
+    clearTimeout(autoTimer); autoTimer = null;
+    var vis = Logic.visible(S, st.answers);
+    var idx = vis.findIndex(function (q) { return q.id === st.cur; });
+    var q = vis[idx];
+    if (!Logic.isValid(S, q, st.answers)) { renderQ("回答を選択してください。"); return; }
+    if (idx === vis.length - 1) { doSubmit(); return; }
+    var nq = vis[idx + 1];
+    if (nq.section !== q.section && st.logged.indexOf(q.section) < 0) {
+      st.logged.push(q.section);
+      call("logEvent", { rid: st.rid, type: "section", section: q.section, qid: q.id, version: S.version, test: BOOT.test });
+    }
+    st.cur = nq.id; save(); renderQ();
+  }
+  function goBack() {
+    clearTimeout(autoTimer); autoTimer = null;
+    var vis = Logic.visible(S, st.answers);
+    var idx = vis.findIndex(function (q) { return q.id === st.cur; });
+    if (idx <= 0) { renderIntro(); return; }
+    st.cur = vis[idx - 1].id; save(); renderQ();
+  }
+  nextBtn.onclick = goNext;
+  backBtn.onclick = goBack;
+
+  function doSubmit() {
+    nextBtn.disabled = true; backBtn.disabled = true; nextBtn.textContent = "送信中…";
+    var payload = {
+      rid: st.rid, version: S.version, startedAt: st.startedAt, test: BOOT.test,
+      answers: Logic.finalize(S, st.answers),
+      lottery: Logic.lottery(S, st.answers),
+      hp: document.getElementById("hp").value,
+      resubmitOf: prevDone && !BOOT.test ? prevDone : "",
+      client: (window.innerWidth < 768 ? "mobile" : "desktop") + "/" + window.innerWidth
+    };
+    call("submit", payload, function (r) {
+      if (!r || !r.ok) { renderQ("送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。"); return; }
+      try { if (!BOOT.test) localStorage.setItem(DONE_KEY, st.rid); localStorage.removeItem(KEY); } catch (e) {}
+      renderThanks();
+    }, function () { renderQ("送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。"); });
+  }
+  function renderThanks() {
+    nav.hidden = true; app.innerHTML = "";
+    app.appendChild(head(1, ""));
+    app.appendChild(el("div", "center", '<p style="font-size:17px">ご回答ありがとうございました。</p>' +
+      '<p class="note">いただいた声は、今後のブランドづくりに大切に活かしていきます。</p>' +
+      (BOOT.test ? '<button class="link" onclick="location.reload()">テストをもう一度行う</button>' : "")));
+  }
+
+  renderIntro();
+}
+if (typeof document !== "undefined" && window.__BOOT__) startApp();
+</script>
+<script>
+// 設問を GAS から取得してから回答画面を起動する
+(function () {
+  var app = document.getElementById("app");
+  function msg(t) {
+    app.innerHTML = '<div style="text-align:center;padding-top:30vh"><p style="font-size:10px;letter-spacing:.28em;color:#7a7a7a">TAKATO CUSTOMER INSIGHT RESEARCH</p><p style="font-size:15px">' + t + '</p></div>';
+  }
+  msg('<span style="font-size:13px;color:#7a7a7a">読み込み中…</span>');
+  var m = location.search.match(/[?&]test=([^&#]+)/);
+  window.__TEST_KEY__ = m ? decodeURIComponent(m[1]) : "";
+  var url = window.__API__ + "?api=boot" + (m ? "&test=" + encodeURIComponent(window.__TEST_KEY__) : "");
+  function load(retry) {
+    fetch(url).then(function (r) { return r.json(); }).then(function (b) {
+      if (b.closed) return msg("現在、回答を受け付けていません。");
+      if (b.preparing) return msg("現在、準備中です。");
+      if (!b.ok || !b.survey) throw new Error("bad");
+      window.__BOOT__ = b;
+      startApp();
+    }).catch(function () {
+      if (retry > 0) return setTimeout(function () { load(retry - 1); }, 1500);
+      msg("読み込めませんでした。通信環境をご確認のうえ、再読み込みしてください。");
+    });
+  }
+  load(2);
+})();
+</script>
+</body>
+</html>
