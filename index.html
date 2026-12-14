@@ -182,6 +182,12 @@ var Logic = (function () {
     if (q.type === "image_pick") return Array.isArray(v) && v.length === (q.pick || 3);
     if (q.type === "image_top") return !!v && (a[q.from] || []).indexOf(v) >= 0;
     if (q.type === "single" || q.type === "select") return !!v;
+    // 自由記述：空白だけは不可。名前を書く設問（multi_text）は1つ以上
+    if (q.type === "text") return !!String(v || "").trim();
+    if (q.type === "multi_text") return Array.isArray(v) && v.some(function (x) { return !!String(x || "").trim(); });
+    if (q.type === "matrix_text") {
+      return rows(survey, q, a).every(function (row) { return !!String((v && v[row.key]) || "").trim(); });
+    }
     if (q.type === "multi") return Array.isArray(v) && v.length > 0 && (!q.max || v.length <= q.max);
     if (q.type === "matrix_single" || q.type === "matrix_multi") {
       var r = rows(survey, q, a);
@@ -335,7 +341,7 @@ function startApp() {
       '<li>最後に、ご回答のお礼としてプレゼント抽選（応募は任意）があります。応募される方にのみ、当選連絡用にInstagramのIDをお聞きします。IDはアンケートの回答とは分けて保管し、当選のご連絡以外には使用しません。</li>' +
       '<li>回答内容は統計的に分析し、TAKATOおよびGRANCY・Parts Lab.・VAINONのブランドづくり、商品企画、情報発信の参考にのみ使用します。</li>' +
       '<li>自由記述欄には、氏名・連絡先・SNSアカウントなど、個人を特定できる情報を書かないでください。</li>' +
-      '<li>答えたくない質問は「回答しない」を選ぶか、任意の質問は空欄のまま進めてください。</li>' +
+      '<li>すべての質問への回答をお願いしています。答えたくない選択式の質問は「回答しない」を選んでください。</li>' +
       '<li>回答途中の内容はこの端末に一時保存され、あとから続きを回答できます。</li>' +
       '</ul>';
     var b = el("button", "btn", st.cur ? "続きから回答する" : "同意して回答を始める");
@@ -586,7 +592,9 @@ function startApp() {
     var vis = Logic.visible(S, st.answers);
     var idx = vis.findIndex(function (q) { return q.id === st.cur; });
     var q = vis[idx];
-    if (!Logic.isValid(S, q, st.answers)) { renderQ("回答を選択してください。"); return; }
+    if (!Logic.isValid(S, q, st.answers)) {
+      renderQ(/text$/.test(q.type) ? "回答を入力してください。" : "回答を選択してください。"); return;
+    }
     if (idx === vis.length - 1) { doSubmit(); return; }
     var nq = vis[idx + 1];
     if (nq.section !== q.section && st.logged.indexOf(q.section) < 0) {
