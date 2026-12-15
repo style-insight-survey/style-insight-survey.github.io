@@ -302,9 +302,20 @@ function startApp() {
 
   function call(fn, arg, ok, ng) {
     if (window.__API__) {  // 外部ページ：GASのWebアプリにJSONで送る（text/plain にして事前確認の通信を避ける）
-      fetch(window.__API__, { method: "POST", body: JSON.stringify({ fn: fn, arg: arg, test: window.__TEST_KEY__ || "" }) })
-        .then(function (r) { return r.json(); })
-        .then(ok || function () {}, ng || function () {});
+      // 画像の割り当てと送信は、混雑・通信エラー時に自動で再試行する（最大3回・間隔を少しずつ延ばす）
+      var tries = (fn === "assignImages" || fn === "submit") ? 4 : 1;
+      var attempt = function (left) {
+        fetch(window.__API__, { method: "POST", body: JSON.stringify({ fn: fn, arg: arg, test: window.__TEST_KEY__ || "" }) })
+          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (left > 1 && r && r.ok === false && r.error === "server_error") return setTimeout(function () { attempt(left - 1); }, (5 - left) * 2000);
+            (ok || function () {})(r);
+          }, function (e) {
+            if (left > 1) return setTimeout(function () { attempt(left - 1); }, (5 - left) * 2000);
+            (ng || function () {})(e);
+          });
+      };
+      attempt(tries);
     } else if (window.google && google.script && google.script.run) {
       google.script.run.withSuccessHandler(ok || function () {}).withFailureHandler(ng || function () {})[fn](arg);
     } else if (fn === "assignImages" && window.__PREVIEW_IMAGES__) {
