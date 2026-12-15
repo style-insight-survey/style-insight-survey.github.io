@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>TAKATO Research</title>
+<title>Customer Insight Research</title>
 <style>
   :root {
     --bg: #ffffff; --ink: #111111; --sub: #7a7a7a; --line: #e3e3e3; --soft: #f5f5f5;
@@ -315,7 +315,7 @@ function startApp() {
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function head(progress, label) {
     var h = el("header");
-    h.innerHTML = '<div class="brand">TAKATO CUSTOMER INSIGHT RESEARCH</div>' +
+    h.innerHTML = '<div class="brand">CUSTOMER INSIGHT RESEARCH</div>' +
       '<div class="bar"><i style="width:' + Math.round(progress * 100) + '%"></i></div>' +
       '<div class="meta"><span>' + esc(label || "") + '</span><span>' + Math.round(progress * 100) + '%</span></div>';
     return h;
@@ -339,7 +339,7 @@ function startApp() {
       '<ul>' +
       '<li>アンケートの回答は匿名で集計します。お名前や連絡先などはお聞きしません。</li>' +
       '<li>最後に、ご回答のお礼としてプレゼント抽選（応募は任意）があります。応募される方にのみ、当選連絡用にInstagramのIDをお聞きします。IDはアンケートの回答とは分けて保管し、当選のご連絡以外には使用しません。</li>' +
-      '<li>回答内容は統計的に分析し、TAKATOおよびGRANCY・Parts Lab.・VAINONのブランドづくり、商品企画、情報発信の参考にのみ使用します。</li>' +
+      '<li>回答内容は統計的に分析し、GRANCY・Parts Lab.・VAINONのブランドづくり、商品企画、情報発信の参考にのみ使用します。</li>' +
       '<li>自由記述欄には、氏名・連絡先・SNSアカウントなど、個人を特定できる情報を書かないでください。</li>' +
       '<li>すべての質問への回答をお願いしています。答えたくない選択式の質問は「回答しない」を選んでください。</li>' +
       '<li>回答途中の内容はこの端末に一時保存され、あとから続きを回答できます。</li>' +
@@ -646,7 +646,7 @@ if (typeof document !== "undefined" && window.__BOOT__) startApp();
 (function () {
   var app = document.getElementById("app");
   function msg(t) {
-    app.innerHTML = '<div style="text-align:center;padding-top:30vh"><p style="font-size:10px;letter-spacing:.28em;color:#7a7a7a">TAKATO CUSTOMER INSIGHT RESEARCH</p><p style="font-size:15px">' + t + '</p></div>';
+    app.innerHTML = '<div style="text-align:center;padding-top:30vh"><p style="font-size:10px;letter-spacing:.28em;color:#7a7a7a">CUSTOMER INSIGHT RESEARCH</p><p style="font-size:15px">' + t + '</p></div>';
   }
   msg('<span style="font-size:13px;color:#7a7a7a">読み込み中…</span>');
   var m = location.search.match(/[?&]test=([^&#]+)/);
